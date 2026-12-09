@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseGrid — Activity Tracker</title>
+  <meta
+    name="description"
+    content="A frosted ocean-glass Bento-grid Health &amp; Fitness Activity Tracker with localStorage persistence, 7-day activity visualization, editable weekly goals, and smart alerts."
+  />
+  <meta property="og:title" content="PulseGrid — Activity Tracker" />
+  <meta
+    property="og:description"
+    content="A frosted ocean-glass Bento-grid Health &amp; Fitness Activity Tracker with localStorage persistence, 7-day activity visualization, editable weekly goals, and smart alerts."
+  />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Fixed Full-Bleed Ocean Wallpaper + Dark-Ocean Contrast Scrim -->
+  <div class="wallpaper-layer" aria-hidden="true">
+    <div class="wallpaper-image"></div>
+    <div class="wallpaper-scrim"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sticky Top Frosted-Glass Navigation Bar -->
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="navbar-row">
+          <!-- Brand Button (Home shortcut) -->
+          <button
+            type="button"
+            class="brand-btn"
+            data-nav-target="home"
+            aria-label="PulseGrid Activity Tracker — Go to Home"
+          >
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+              </svg>
+            </span>
+            <span class="brand-title">
+              <span class="brand-full">PulseGrid — Activity Tracker</span>
+              <span class="brand-short">PulseGrid</span>
+            </span>
+          </button>
+
+          <!-- Center Desktop Navigation Buttons -->
+          <nav class="nav-desktop" aria-label="Primary navigation">
+            <button type="button" class="nav-btn is-active" data-nav-target="home" aria-current="page">
+              <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>
+              <span>Home</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav-target="add-entry">
+              <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M8 12h8" />
+                <path d="M12 8v8" />
+              </svg>
+              <span>Add Entry</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav-target="smart-alerts">
+              <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+                <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+              </svg>
+              <span>Smart Alerts</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav-target="history">
+              <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l4 2" />
+              </svg>
+              <span>History</span>
+            </button>
+          </nav>
+
+          <!-- Right Quick Search Form -->
+          <form id="quick-search-form" class="search-form" role="search">
+            <label for="quick-search-input" class="sr-only">Search saved activities or notes</label>
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="quick-search-input"
+              type="search"
+              class="search-input"
+              placeholder="Search activities..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="clear-search-btn"
+              class="search-clear-btn hidden"
+              aria-label="Clear search query"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Mobile (< 768px) Compact Single-Row Scrollable Nav Buttons -->
+        <nav class="nav-mobile no-scrollbar" aria-label="Mobile section navigation">
+          <button type="button" class="nav-btn is-active" data-nav-target="home" aria-current="page">
+            <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            <span>Home</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav-target="add-entry">
+            <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M8 12h8" />
+              <path d="M12 8v8" />
+            </svg>
+            <span>Add Entry</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav-target="smart-alerts">
+            <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+              <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+            </svg>
+            <span>Smart Alerts</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav-target="history">
+            <svg class="nav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+            <span>History</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- Live Status Notification -->
+      <div class="status-slot" aria-live="polite">
+        <p id="status-banner" class="status-banner hidden"></p>
+      </div>
+
+      <main class="dashboard-main">
+        <!-- Row 1 (#home): 4-Column KPI & Goal Summary Bento Cards -->
+        <section id="home" class="kpi-grid scroll-anchor" aria-label="Weekly activity summary">
+          <!-- KPI 1: Total Active Minutes -->
+          <article class="glass-card kpi-card">
+            <div class="card-head-inline">
+              <h2 class="kpi-title">Active Minutes</h2>
+              <span class="card-kicker">Last 7 days</span>
+            </div>
+            <div class="kpi-value-row">
+              <span id="kpi-minutes-value" class="kpi-number mono">0</span>
+              <span class="kpi-unit accent-cyan">min</span>
+            </div>
+            <p id="kpi-minutes-meta" class="kpi-meta"></p>
+          </article>
+
+          <!-- KPI 2: Active Days -->
+          <article class="glass-card kpi-card">
+            <div class="card-head-inline">
+              <h2 class="kpi-title">Active Days</h2>
+              <span class="card-kicker">Rolling week</span>
+            </div>
+            <div class="kpi-value-row">
+              <span id="kpi-days-value" class="kpi-number mono">0</span>
+              <span class="kpi-denom mono">/ 7</span>
+            </div>
+            <div id="kpi-days-bars" class="days-mini-grid" aria-label="Active days over the last 7 days"></div>
+          </article>
+
+          <!-- KPI 3: Average Energy -->
+          <article class="glass-card kpi-card">
+            <div class="card-head-inline">
+              <h2 class="kpi-title">Average Energy</h2>
+              <span class="card-kicker">Scale 1–5</span>
+            </div>
+            <div class="kpi-value-row">
+              <span id="kpi-energy-value" class="kpi-number mono">—</span>
+              <span id="kpi-energy-denom" class="kpi-denom mono hidden">/ 5</span>
+            </div>
+            <div class="energy-summary-row">
+              <div id="kpi-energy-blocks" class="energy-blocks" aria-hidden="true"></div>
+              <span id="kpi-energy-label" class="energy-desc">No entries yet</span>
+            </div>
+          </article>
+
+          <!-- KPI 4: Weekly Goal Progress + Editable Target -->
+          <article class="glass-card kpi-card">
+            <div class="card-head-inline">
+              <h2 class="kpi-title">Weekly Goal</h2>
+              <button
+                type="button"
+                id="edit-goal-btn"
+                class="ghost-accent-btn"
+                aria-label="Edit weekly active minutes goal"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                  <path d="m15 5 4 4" />
+                </svg>
+                <span>Edit Goal</span>
+              </button>
+            </div>
+
+            <!-- Read Mode -->
+            <div id="goal-read-view" class="goal-read-view">
+              <div class="goal-percent-row">
+                <span id="kpi-goal-percent" class="kpi-number mono">0%</span>
+                <span id="kpi-goal-fraction" class="goal-fraction mono">0 / 150 min</span>
+              </div>
+              <div class="goal-progress-wrap">
+                <div
+                  id="goal-progress-bar"
+                  class="segmented-bar"
+                  role="progressbar"
+                  aria-valuenow="0"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label="Weekly goal progress"
+                ></div>
+                <p id="kpi-goal-status" class="kpi-meta"></p>
+              </div>
+            </div>
+
+            <!-- Inline Edit Mode -->
+            <form id="goal-edit-form" class="goal-edit-form hidden" novalidate>
+              <div class="goal-edit-row">
+                <label for="weekly-goal-input" class="sr-only">Weekly active minutes goal</label>
+                <input
+                  id="weekly-goal-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="10"
+                  max="10080"
+                  step="5"
+                  class="field-input mono"
+                  placeholder="150"
+                />
+                <button type="submit" class="icon-primary-btn" aria-label="Save weekly goal">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </button>
+                <button type="button" id="cancel-goal-btn" class="icon-secondary-btn" aria-label="Cancel editing weekly goal">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </div>
+              <p id="goal-edit-feedback" class="goal-helper-text">
+                Target active minutes across the last 7 days.
+              </p>
+            </form>
+          </article>
+        </section>
+
+        <!-- Row 2 (#smart-alerts): 7-Day Visual Chart + Smart Alerts -->
+        <div id="smart-alerts" class="bento-split-row scroll-anchor">
+          <!-- 7-Day Inline SVG Bar Chart -->
+          <section class="glass-card chart-card" aria-label="7-day daily active minutes chart">
+            <div class="chart-header">
+              <div>
+                <h2 class="section-title">7-Day Active Minutes</h2>
+                <p class="section-subtitle">
+                  Daily movement across the last 7 days
+                  <span aria-hidden="true" class="sep">·</span>
+                  Pace target <span id="chart-pace-label" class="mono accent-cyan">21 min/day</span>
+                </p>
+              </div>
+              <div class="chart-readout">
+                <p id="chart-day-label" class="chart-day-date"></p>
+                <p id="chart-day-stats" class="chart-day-metrics"></p>
+              </div>
+            </div>
+
+            <div id="weekly-chart-container" class="chart-svg-wrap"></div>
+          </section>
+
+          <!-- Smart Alerts Card -->
+          <section class="glass-card alerts-card" aria-label="Smart alerts and insights">
+            <div class="card-head-inline">
+              <h2 class="section-title">Smart Alerts</h2>
+              <span class="card-kicker">Auto-updated</span>
+            </div>
+            <ul id="smart-alerts-list" class="alerts-list" aria-live="polite"></ul>
+          </section>
+        </div>
+
+        <!-- Row 3 (#add-entry & #history): Add/Edit Form + Saved History -->
+        <div class="bento-workspace-row">
+          <!-- Add / Edit Entry Form -->
+          <div class="form-sticky-col">
+            <section
+              id="add-entry"
+              class="glass-card form-card scroll-anchor"
+              aria-label="Add a new activity"
+            >
+              <div class="card-head-start">
+                <div>
+                  <h2 id="form-heading" class="section-title">Log Activity</h2>
+                  <p id="form-subheading" class="section-subtitle">
+                    Record movement to update your 7-day stats and alerts immediately.
+                  </p>
+                </div>
+                <button type="button" id="cancel-edit-top-btn" class="ghost-muted-btn hidden">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                  <span>Cancel</span>
+                </button>
+              </div>
+
+              <form id="activity-form" class="entry-form" novalidate>
+                <div class="form-two-col">
+                  <div class="field-group">
+                    <label for="entry-date" class="field-label">Date</label>
+                    <input id="entry-date" name="date" type="date" class="field-input mono" />
+                    <p id="entry-date-error" class="field-error hidden" role="alert"></p>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="entry-minutes" class="field-label">Duration (minutes)</label>
+                    <input
+                      id="entry-minutes"
+                      name="minutes"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="1440"
+                      step="1"
+                      placeholder="30"
+                      class="field-input mono"
+                    />
+                    <p id="entry-minutes-error" class="field-error hidden" role="alert"></p>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="entry-activity" class="field-label">Activity Name</label>
+                  <input
+                    id="entry-activity"
+                    name="activity"
+                    type="text"
+                    maxlength="80"
+                    placeholder="e.g., Running, Cycling, Yoga, Strength"
+                    class="field-input"
+                  />
+                  <div class="preset-group" role="group" aria-label="Quick activity presets">
+                    <button type="button" class="preset-btn" data-preset="Running">Running</button>
+                    <button type="button" class="preset-btn" data-preset="Cycling">Cycling</button>
+                    <button type="button" class="preset-btn" data-preset="Yoga">Yoga</button>
+                    <button type="button" class="preset-btn" data-preset="Strength">Strength</button>
+                  </div>
+                  <p id="entry-activity-error" class="field-error hidden" role="alert"></p>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span id="energy-label" class="field-label">Energy Level</span>
+                    <span id="energy-selected-label" class="energy-live-label mono">4/5 · Strong</span>
+                  </div>
+                  <div class="energy-selector" role="radiogroup" aria-labelledby="energy-label">
+                    <button type="button" class="energy-btn" role="radio" aria-checked="false" data-energy="1" aria-label="Energy level 1 of 5, Very Low">1</button>
+                    <button type="button" class="energy-btn" role="radio" aria-checked="false" data-energy="2" aria-label="Energy level 2 of 5, Low">2</button>
+                    <button type="button" class="energy-btn" role="radio" aria-checked="false" data-energy="3" aria-label="Energy level 3 of 5, Steady">3</button>
+                    <button type="button" class="energy-btn is-selected" role="radio" aria-checked="true" data-energy="4" aria-label="Energy level 4 of 5, Strong">4</button>
+                    <button type="button" class="energy-btn" role="radio" aria-checked="false" data-energy="5" aria-label="Energy level 5 of 5, Peak">5</button>
+                  </div>
+                  <p id="entry-energy-error" class="field-error hidden" role="alert"></p>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label for="entry-note" class="field-label">Short Note</label>
+                    <span class="optional-tag">Optional</span>
+                  </div>
+                  <textarea
+                    id="entry-note"
+                    name="note"
+                    rows="2"
+                    maxlength="200"
+                    placeholder="How did the session feel? Route, pace, or recovery note..."
+                    class="field-input field-textarea"
+                  ></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="submit-entry-btn" class="primary-cta-btn">
+                    <svg id="submit-icon-add" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="M12 5v14" />
+                    </svg>
+                    <svg id="submit-icon-save" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span id="submit-entry-label">Add Entry</span>
+                  </button>
+                  <button type="button" id="cancel-edit-btn" class="secondary-cta-btn hidden">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <!-- Saved History Feed -->
+          <div class="history-col">
+            <section id="history" class="glass-card history-card scroll-anchor" aria-label="Saved activity history">
+              <div class="history-header">
+                <div>
+                  <h2 class="section-title">Saved History</h2>
+                  <p id="history-count-meta" class="section-subtitle"></p>
+                </div>
+                <div class="history-header-actions">
+                  <button type="button" id="clear-filters-btn" class="ghost-accent-btn hidden">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                    <span>Clear filters</span>
+                  </button>
+                  <button type="button" id="reset-sample-btn" class="reset-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Reset Sample Data</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Real-Time Filter Bar -->
+              <div class="filter-bar">
+                <div class="range-filter-group" role="group" aria-label="Filter history by date range">
+                  <button type="button" class="range-btn is-active" data-range="all" aria-pressed="true">All Time</button>
+                  <button type="button" class="range-btn" data-range="7d" aria-pressed="false">Last 7 Days</button>
+                  <button type="button" class="range-btn" data-range="30d" aria-pressed="false">Last 30 Days</button>
+                </div>
+
+                <div class="energy-filter-group" role="group" aria-label="Filter history by energy level">
+                  <span class="filter-prefix">Energy:</span>
+                  <button type="button" class="energy-filter-btn is-active" data-energy-filter="all" aria-pressed="true">All</button>
+                  <button type="button" class="energy-filter-btn" data-energy-filter="1" aria-pressed="false">1</button>
+                  <button type="button" class="energy-filter-btn" data-energy-filter="2" aria-pressed="false">2</button>
+                  <button type="button" class="energy-filter-btn" data-energy-filter="3" aria-pressed="false">3</button>
+                  <button type="button" class="energy-filter-btn" data-energy-filter="4" aria-pressed="false">4</button>
+                  <button type="button" class="energy-filter-btn" data-energy-filter="5" aria-pressed="false">5</button>
+                </div>
+              </div>
+
+              <!-- Saved Entries List / Empty States -->
+              <div id="history-content"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- Subtle Educational Disclaimer Footer -->
+      <footer class="disclaimer-footer">
+        <p>
+          PulseGrid — Activity Tracker stores all activity logs locally in your browser. All metrics, tips, and smart alerts are for general educational and demonstration purposes only and do not constitute medical or health advice.
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="./script.js" defer></script>
+</body>
+</html>
